@@ -25,7 +25,6 @@ import type {
     SavedListAPIResponse,
     SavedQuestionListIdsResponse,
     SaveQuestionApiResponse,
-    SimpleSuccessResponse,
     CreateAcceptedAnswerRequest,
     AcceptAnswerAPIResponse,
     AiAssistResponse,
