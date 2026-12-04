@@ -2,6 +2,7 @@ import { AxiosError } from 'axios';
 import * as MentorshipApi from '../api/endpoints/mentorAPI';
 import { BaseError } from '../shared/errors/BaseError';
 import { APP_MESSAGES } from '../shared/constants/messages';
+import { unwrapData } from '../shared/utils/responseUnwrapper';
 import type {
     CreateMentorAvailabilityRequest,
     MentorAvailabilityResponse,
@@ -15,7 +16,7 @@ export class MentorshipService {
     static async getMentorProfile(id: string): Promise<MentorProfileResponse> {
         try {
             const response = await MentorshipApi.getMentorProfile(id);
-            return response.data as MentorProfileResponse;
+            return unwrapData<MentorProfileResponse>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -24,7 +25,7 @@ export class MentorshipService {
     static async setAvailability(data: Omit<CreateMentorAvailabilityRequest, 'mentorId'>): Promise<MentorAvailabilityResponse> {
         try {
             const response = await MentorshipApi.setAvailability(data);
-            return response.data as MentorAvailabilityResponse;
+            return unwrapData<MentorAvailabilityResponse>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -33,7 +34,7 @@ export class MentorshipService {
     static async getMyAvailability(): Promise<MentorAvailabilityResponse[]> {
         try {
             const response = await MentorshipApi.getMyAvailability();
-            return (Array.isArray(response.data) ? response.data : []) as MentorAvailabilityResponse[];
+            return unwrapData<MentorAvailabilityResponse[]>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -50,7 +51,7 @@ export class MentorshipService {
     static async addException(id: string, date: string): Promise<MentorAvailabilityResponse> {
         try {
             const response = await MentorshipApi.addException(id, date);
-            return response.data.data as MentorAvailabilityResponse;
+            return unwrapData<MentorAvailabilityResponse>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -59,7 +60,7 @@ export class MentorshipService {
     static async getAvailability(mentorId: string, date: string): Promise<AvailableSlotResponse[]> {
         try {
             const response = await MentorshipApi.getAvailability(mentorId, date);
-            return (Array.isArray(response.data) ? response.data : []) as AvailableSlotResponse[];
+            return unwrapData<AvailableSlotResponse[]>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -68,7 +69,7 @@ export class MentorshipService {
     static async listMentors(params?: MentorListingParams): Promise<PaginatedMentorListResponse> {
         try {
             const response = await MentorshipApi.listMentors(params);
-            return response.data;
+            return unwrapData<PaginatedMentorListResponse>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }

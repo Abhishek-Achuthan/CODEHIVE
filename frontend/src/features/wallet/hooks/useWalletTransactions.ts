@@ -19,14 +19,16 @@ export const useWalletTransactions = (limit: number = 5): UseWalletTransactionsR
   const [loading, setLoading] = useState<boolean>(true);
   const [page, setPage] = useState<number>(1);
   const [total, setTotal] = useState<number>(0);
+  const [totalPages, setTotalPages] = useState<number>(1);
 
   const fetchTransactions = async (currentPage: number): Promise<void> => {
     try {
       setLoading(true);
       const data = await WalletService.getWalletTransactions(currentPage, limit);
-      
-      const newTransactions = Array.isArray(data.transactions) ? data.transactions : [];
-      setTotal(data.total || 0);
+
+      const newTransactions = Array.isArray(data.items) ? data.items : [];
+      setTotal(data.totalItems || 0);
+      setTotalPages(data.totalPages || 1);
       setTransactions(newTransactions);
     } catch (error: unknown) {
       if (error instanceof BaseError) {
@@ -57,7 +59,7 @@ export const useWalletTransactions = (limit: number = 5): UseWalletTransactionsR
     refreshTransactions,
     page,
     total,
-    totalPages: Math.ceil(total / limit) || 1,
+    totalPages,
     setPage,
   };
 };

@@ -6,7 +6,7 @@ import type { IDeleteMessageUseCase } from '../../../application/useCase/interfa
 import type { IEditMessageUseCase } from '../../../application/useCase/interface/message/IEditMessageUseCase';
 import type { ISendMessageUseCase } from '../../../application/useCase/interface/message/ISendMessageUseCase';
 import { BadRequestError } from '../../../core/errors/BadRequestError';
-import { HttpStatus } from '../../../shared/httpStatusCode';
+import { ResponseFormatter } from '../../../shared/response/ResponseFormatter';
 
 @injectable()
 export class MessageController {
@@ -39,7 +39,7 @@ export class MessageController {
 
       this._roomEventEmitter.emitMessageCreated(message.roomId, message);
 
-      res.status(HttpStatus.Created).json(message);
+      ResponseFormatter.sendCreated(res, message);
     } catch (error) {
       next(error);
     }
@@ -60,7 +60,7 @@ export class MessageController {
 
       this._roomEventEmitter.emitMessageEdited(result.roomId, result);
 
-      res.status(HttpStatus.OK).json(result);
+      ResponseFormatter.sendSuccess(res, result);
     } catch (error) {
       next(error);
     }
@@ -80,7 +80,7 @@ export class MessageController {
         messageId: result.messageId,
       });
 
-      res.status(HttpStatus.OK).json(result);
+      ResponseFormatter.sendNoContent(res);
     } catch (error) {
       next(error);
     }

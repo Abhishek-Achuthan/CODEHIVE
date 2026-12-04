@@ -4,6 +4,7 @@ import { BaseError } from '../../core/errors/BaseError';
 import { HttpStatus } from '../../shared/httpStatusCode';
 import { ERROR_MESSAGES } from '../../shared/constants/errorMessages';
 import { loggerService } from '../../config/di/resolver';
+import type { ErrorResponse } from '../../shared/response/types';
 
 export function errorHandler(
   err: unknown,
@@ -11,7 +12,6 @@ export function errorHandler(
   res: Response,
   _next: NextFunction
 ) {
-
   if (err instanceof ZodError) {
     const errorDetails = err.issues.map((issue) => ({
       path: issue.path.length ? issue.path.join('.') : '<root>',
@@ -28,15 +28,16 @@ export function errorHandler(
       errors: errorMessages,
     });
 
-    return res.status(HttpStatus.BadRequest).json({
+    const body: ErrorResponse = {
       success: false,
       message: ERROR_MESSAGES.SERVER.VALIDATION_FAILED,
       errors: errorDetails,
-    });
+    };
+
+    return res.status(HttpStatus.BadRequest).json(body);
   }
 
   if (err instanceof BaseError) {
-
     loggerService.error(`${err.name}: ${err.message}`, {
       statusCode: err._statusCode,
       path: req.path,
@@ -44,14 +45,15 @@ export function errorHandler(
       stack: err.stack,
     });
 
-    return res.status(err._statusCode).json({
+    const body: ErrorResponse = {
       success: false,
       message: err.message,
-    });
+    };
+
+    return res.status(err._statusCode).json(body);
   }
 
-  const internalMessage =
-    err instanceof Error ? err.message : String(err);
+  const internalMessage = err instanceof Error ? err.message : String(err);
   const internalStack = err instanceof Error ? err.stack : undefined;
 
   loggerService.error(`Internal Server Error: ${internalMessage}`, {
@@ -60,8 +62,10 @@ export function errorHandler(
     stack: internalStack,
   });
 
-  return res.status(HttpStatus.InternalServerError).json({
+  const body: ErrorResponse = {
     success: false,
     message: ERROR_MESSAGES.SERVER.INTERNAL_ERROR,
-  });
+  };
+
+  return res.status(HttpStatus.InternalServerError).json(body);
 }

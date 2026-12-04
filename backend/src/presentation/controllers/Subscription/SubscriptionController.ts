@@ -1,12 +1,9 @@
 import { inject, injectable } from 'tsyringe';
 import { NextFunction, Request, Response } from 'express';
-import { HttpStatus } from '../../../shared/httpStatusCode';
 import type { ICreateSubscriptionCheckoutSessionUseCase } from '../../../application/useCase/interface/subscription/ICreateSubscriptionCheckoutSessionUseCase';
 import type { IGetActiveSubscriptionUseCase } from '../../../application/useCase/interface/subscription/IGetActiveSubscriptionUseCase';
 import { createSubscriptionCheckoutSchema } from '../../validation/subscriptionValidation';
-
-
-
+import { ResponseFormatter } from '../../../shared/response/ResponseFormatter';
 
 @injectable()
 export class SubscriptionController {
@@ -18,9 +15,7 @@ export class SubscriptionController {
   async handleCheckoutSession(req: Request, res: Response, next: NextFunction) {
     try {
       const userId = req.user.id;
-
       const validated = createSubscriptionCheckoutSchema.parse(req.body);
-
       const data = await this._createSubscriptionCheckoutSessionUseCase.execute({
         userId,
         planSlug: validated.planSlug,
@@ -28,20 +23,17 @@ export class SubscriptionController {
         successUrl: validated.successUrl,
         cancelUrl: validated.cancelUrl,
       });
-
-      res.status(HttpStatus.Created).json(data);
+      ResponseFormatter.sendCreated(res, data);
     } catch (error) {
-      next(error)
+      next(error);
     }
   }
 
   async handleGetActiveSubscription(req: Request, res: Response, next: NextFunction) {
     try {
       const userId = req.user.id;
-
       const data = await this._getActiveSubscriptionUseCase.execute(userId);
-
-      res.status(HttpStatus.OK).json(data);
+      ResponseFormatter.sendSuccess(res, data);
     } catch (error) {
       next(error);
     }

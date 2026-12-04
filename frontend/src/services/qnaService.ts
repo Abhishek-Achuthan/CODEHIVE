@@ -4,8 +4,10 @@ import * as QnAApi from '../api/endpoints/qnaAPI'
 
 import { BaseError } from '../shared/errors/BaseError'
 import { APP_MESSAGES } from '../shared/constants/messages';
+import { unwrapData, unwrapMessage, unwrapPaginated } from '../shared/utils/responseUnwrapper';
 import type {
     AnswerListParams,
+    AnswerWithAuthorAPI,
     CreateQuestionRequest,
     CreateQuestionApiResponse,
     CreateSavedListRequest,
@@ -35,7 +37,7 @@ export class QnAService {
     static async listQuestion(data?: QuestionListParams): Promise<QuestionListPaginatedResponse> {
         try {
             const response = await QnAApi.listQuestion(data);
-            return response.data as QuestionListPaginatedResponse;
+            return unwrapPaginated<QuestionListAPIResponse>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -44,7 +46,7 @@ export class QnAService {
     static async createQuestion(data: CreateQuestionRequest): Promise<CreateQuestionApiResponse> {
         try {
             const response = await QnAApi.createQuestion(data);
-            return response.data as CreateQuestionApiResponse;
+            return unwrapData<CreateQuestionApiResponse>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -53,7 +55,7 @@ export class QnAService {
     static async getQuestion(questionId: string): Promise<GetQuestionAPIResponse> {
         try {
             const response = await QnAApi.getQuestion(questionId);
-            return response.data as GetQuestionAPIResponse;
+            return unwrapData<GetQuestionAPIResponse>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -62,7 +64,7 @@ export class QnAService {
     static async relatedQuestions(questionId: string): Promise<QuestionListAPIResponse[]> {
         try {
             const response = await QnAApi.relatedQuestions(questionId);
-            return (Array.isArray(response.data) ? response.data : []) as QuestionListAPIResponse[];
+            return unwrapData<QuestionListAPIResponse[]>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -71,16 +73,16 @@ export class QnAService {
     static async saveQuestion(questionId: string): Promise<SaveQuestionApiResponse> {
         try {
             const response = await QnAApi.saveQuestion(questionId);
-            return response.data as SaveQuestionApiResponse
+            return unwrapData<SaveQuestionApiResponse>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
     }
 
-    static async unsaveQuestion(questionId: string):Promise<boolean> {
+    static async unsaveQuestion(questionId: string): Promise<boolean> {
         try {
             const response = await QnAApi.unsaveQuestion(questionId);
-            return response.data as boolean
+            return unwrapData<boolean>(response.data);
         } catch (error) {
             throw this.handleError(error)
         }
@@ -89,7 +91,7 @@ export class QnAService {
     static async voteQuestion(questionId: string, value: 1 | -1): Promise<{ votes: number; userVote: 1 | -1 | 0 }> {
         try {
             const response = await QnAApi.voteQuestion(questionId, value);
-            return response.data as { votes: number; userVote: 1 | -1 | 0 };
+            return unwrapData<{ votes: number; userVote: 1 | -1 | 0 }>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -98,7 +100,7 @@ export class QnAService {
     static async voteAnswer(answerId: string, value: 1 | -1): Promise<{ voteCount: number; userVote: 1 | -1 | 0 }> {
         try {
             const response = await QnAApi.voteAnswer(answerId, value);
-            return response.data as { voteCount: number; userVote: 1 | -1 | 0 };
+            return unwrapData<{ voteCount: number; userVote: 1 | -1 | 0 }>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -107,7 +109,7 @@ export class QnAService {
     static async postAnswer(data: { questionId: string, answerText: string }): Promise<PostAnswerApiResponse> {
         try {
             const response = await QnAApi.postAnswer(data);
-            return response.data as PostAnswerApiResponse
+            return unwrapData<PostAnswerApiResponse>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -116,7 +118,7 @@ export class QnAService {
     static async editAnswer(data: EditAnswerRequest): Promise<EditAnswerApiResponse> {
         try {
             const response = await QnAApi.editAnswer(data);
-            return response.data as EditAnswerApiResponse;
+            return unwrapData<EditAnswerApiResponse>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -125,7 +127,7 @@ export class QnAService {
     static async listAnswers(data: AnswerListParams): Promise<PaginatedAnswerResponse> {
         try {
             const response = await QnAApi.listAnswers(data);
-            return response.data as PaginatedAnswerResponse;
+            return unwrapPaginated<AnswerWithAuthorAPI>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -134,7 +136,7 @@ export class QnAService {
     static async editQuestion(data: EditQuestionRequest): Promise<EditQuestionApiResponse> {
         try {
             const response = await QnAApi.editQuestion(data);
-            return response.data as EditQuestionApiResponse
+            return unwrapData<EditQuestionApiResponse>(response.data);
         } catch (error) {
             throw this.handleError(error)
         }
@@ -143,7 +145,7 @@ export class QnAService {
     static async getAnswer(answerId: string): Promise<GetAnswerAPIResponse> {
         try {
             const response = await QnAApi.getAnswer(answerId);
-            return response.data as GetAnswerAPIResponse;
+            return unwrapData<GetAnswerAPIResponse>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -152,7 +154,7 @@ export class QnAService {
     static async listAnsweredQuestions(data: QuestionListParams): Promise<QuestionListPaginatedResponse> {
         try {
             const response = await QnAApi.listAnsweredQuestions(data);
-            return response.data as QuestionListPaginatedResponse;
+            return unwrapData<QuestionListPaginatedResponse>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -161,7 +163,7 @@ export class QnAService {
     static async listMyQuestions(userId: string, data: QuestionListParams): Promise<QuestionListPaginatedResponse> {
         try {
             const response = await QnAApi.listMyQuestions(userId, data);
-            return response.data as QuestionListPaginatedResponse;
+            return unwrapPaginated<QuestionListAPIResponse>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -170,7 +172,7 @@ export class QnAService {
     static async listSavedLists(): Promise<SavedListAPIResponse[]> {
         try {
             const response = await QnAApi.listSavedLists();
-            return response.data as SavedListAPIResponse[];
+            return unwrapData<SavedListAPIResponse[]>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -179,16 +181,15 @@ export class QnAService {
     static async createSavedList(data: CreateSavedListRequest): Promise<{ id: string; name: string }> {
         try {
             const response = await QnAApi.createSavedList(data);
-            return response.data as { id: string; name: string };
+            return unwrapData<{ id: string; name: string }>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
     }
 
-    static async deleteSavedList(listId: string): Promise<SimpleSuccessResponse> {
+    static async deleteSavedList(listId: string): Promise<void> {
         try {
-            const response = await QnAApi.deleteSavedList(listId);
-            return response.data as SimpleSuccessResponse;
+            await QnAApi.deleteSavedList(listId);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -197,7 +198,7 @@ export class QnAService {
     static async listSavedQuestions(params: QuestionListParams): Promise<QuestionListPaginatedResponse> {
         try {
             const response = await QnAApi.listSavedQuestions(params);
-            return response.data as QuestionListPaginatedResponse;
+            return unwrapPaginated<QuestionListAPIResponse>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -206,7 +207,7 @@ export class QnAService {
     static async getSavedListIdsForQuestion(questionId: string): Promise<SavedQuestionListIdsResponse> {
         try {
             const response = await QnAApi.getSavedListIdsForQuestion(questionId);
-            return response.data as SavedQuestionListIdsResponse;
+            return unwrapData<SavedQuestionListIdsResponse>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -215,34 +216,34 @@ export class QnAService {
     static async listSavedListQuestions(listId: string, params: QuestionListParams): Promise<QuestionListPaginatedResponse> {
         try {
             const response = await QnAApi.listSavedListQuestions(listId, params);
-            return response.data as QuestionListPaginatedResponse;
+            return unwrapPaginated<QuestionListAPIResponse>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
     }
 
-    static async addQuestionToSavedList(listId: string, questionId: string): Promise<SimpleSuccessResponse> {
+    static async addQuestionToSavedList(listId: string, questionId: string): Promise<string> {
         try {
             const response = await QnAApi.addQuestionToSavedList(listId, questionId);
-            return response.data as SimpleSuccessResponse;
+            return unwrapMessage(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
     }
 
-    static async removeQuestionFromSavedList(listId: string, questionId: string): Promise<SimpleSuccessResponse> {
+    static async removeQuestionFromSavedList(listId: string, questionId: string): Promise<string> {
         try {
             const response = await QnAApi.removeQuestionFromSavedList(listId, questionId);
-            return response.data as SimpleSuccessResponse;
+            return unwrapMessage(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
     }
 
-    static async acceptAnswer(data:CreateAcceptedAnswerRequest): Promise<AcceptAnswerAPIResponse> {
+    static async acceptAnswer(data: CreateAcceptedAnswerRequest): Promise<AcceptAnswerAPIResponse> {
         try {
             const response = await QnAApi.acceptAnswer(data);
-            return response.data as AcceptAnswerAPIResponse
+            return unwrapData<AcceptAnswerAPIResponse>(response.data);
         } catch (error) {
             throw this.handleError(error)
         }
@@ -259,7 +260,7 @@ export class QnAService {
     static async aiAssist(prompt: string, sessionId?: string): Promise<AiAssistResponse> {
         try {
             const response = await QnAApi.aiAssist(prompt, sessionId);
-            return response.data as AiAssistResponse;
+            return unwrapData<AiAssistResponse>(response.data);
         } catch (error) {
             throw this.handleError(error)
         }
@@ -268,7 +269,7 @@ export class QnAService {
     static async createAiChatSession(): Promise<AiChatSessionAPI> {
         try {
             const response = await QnAApi.createAiChatSession();
-            return response.data as AiChatSessionAPI;
+            return unwrapData<AiChatSessionAPI>(response.data);
         } catch (error) {
             throw this.handleError(error)
         }
@@ -277,7 +278,7 @@ export class QnAService {
     static async listAiChatSessions(limit: number = 20): Promise<AiChatSessionAPI[]> {
         try {
             const response = await QnAApi.listAiChatSessions(limit);
-            return response.data as AiChatSessionAPI[];
+            return unwrapData<AiChatSessionAPI[]>(response.data);
         } catch (error) {
             throw this.handleError(error)
         }
@@ -286,7 +287,7 @@ export class QnAService {
     static async getAiChatMessages(sessionId: string, limit: number = 50): Promise<AiChatMessageAPI[]> {
         try {
             const response = await QnAApi.getAiChatMessages(sessionId, limit);
-            return response.data as AiChatMessageAPI[];
+            return unwrapData<AiChatMessageAPI[]>(response.data);
         } catch (error) {
             throw this.handleError(error)
         }

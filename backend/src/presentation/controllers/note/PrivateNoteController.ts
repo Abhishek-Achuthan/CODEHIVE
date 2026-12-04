@@ -3,7 +3,7 @@ import { inject, injectable } from 'tsyringe';
 
 import type { IGetPrivateNoteUseCase } from '../../../application/useCase/interface/notes/privateNote/IGetPrivateNoteUseCase';
 import type { ISavePrivateNoteUseCase } from '../../../application/useCase/interface/notes/privateNote/ISavePrivateNoteUseCase';
-import { HttpStatus } from '../../../shared/httpStatusCode';
+import { ResponseFormatter } from '../../../shared/response/ResponseFormatter';
 import {
   roomParamsSchema,
   savePrivateNoteSchema,
@@ -25,7 +25,7 @@ export class PrivateNoteController {
 
       const data = await this._getPrivateNoteUseCase.execute({ roomId, userId });
 
-      res.status(HttpStatus.OK).json(data);
+      ResponseFormatter.sendSuccess(res, data);
     } catch (error) {
       next(error);
     }
@@ -43,7 +43,7 @@ export class PrivateNoteController {
         content,
       });
 
-      res.status(HttpStatus.OK).json(data);
+      ResponseFormatter.sendSuccess(res, data);
     } catch (error) {
       next(error);
     }

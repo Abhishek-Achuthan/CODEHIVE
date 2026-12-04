@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { AxiosError } from 'axios';
 import { getMyReviews } from '../../../api/endpoints/mentorAPI';
+import { unwrapData } from '../../../shared/utils/responseUnwrapper';
 
 
 export interface MentorReview {
@@ -19,6 +20,12 @@ export interface MentorReview {
   };
 }
 
+interface MentorReviewsResult {
+  items: MentorReview[];
+  totalItems: number;
+  totalPages: number;
+}
+
 export function useMentorReviews(initialPage = 1, limit = 6) {
   const [reviews, setReviews] = useState<MentorReview[]>([]);
   const [loading, setLoading] = useState(true);
@@ -31,8 +38,9 @@ export function useMentorReviews(initialPage = 1, limit = 6) {
     setError(null);
     try {
       const response = await getMyReviews(page, limit);
-      setReviews(response.data.items);
-      setTotalPages(response.data.totalPages);
+      const result = unwrapData<MentorReviewsResult>(response.data);
+      setReviews(result.items);
+      setTotalPages(result.totalPages);
     } catch (err) {
       setError(err instanceof AxiosError
         ? (err.response?.data?.message ?? 'Failed to fetch reviews')

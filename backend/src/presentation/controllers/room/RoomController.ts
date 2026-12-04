@@ -20,6 +20,7 @@ import type { IReportParticipantUseCase } from '../../../application/useCase/int
 import type { IGetVideoConfigUseCase } from '../../../application/useCase/interface/room/IGetVideoConfigUseCase';
 import type { IPresenceService } from '../../../application/ports/presence/IPresenceService';
 import { BadRequestError } from '../../../core/errors/BadRequestError';
+import { ResponseFormatter } from '../../../shared/response/ResponseFormatter';
 import {
   participantOverridesParamsSchema,
   updateParticipantOverridesBodySchema,
@@ -76,7 +77,7 @@ export class RoomController {
         userId,
       });
 
-      res.status(HttpStatus.Created).json(room);
+      ResponseFormatter.sendCreated(res, room);
     } catch (error) {
       next(error);
     }
@@ -103,7 +104,7 @@ export class RoomController {
         ...(status ? { status } : {}),
       });
 
-      res.status(HttpStatus.OK).json(rooms);
+      ResponseFormatter.sendPaginated(res, rooms, undefined, page, limit);
     } catch (error) {
       next(error);
     }
@@ -130,7 +131,7 @@ export class RoomController {
         ...(status ? { status } : {}),
       });
 
-      res.status(HttpStatus.OK).json(rooms);
+      ResponseFormatter.sendPaginated(res, rooms, undefined, page, limit);
     } catch (error) {
       next(error);
     }
@@ -146,7 +147,7 @@ export class RoomController {
         userId,
       });
 
-      res.status(HttpStatus.OK).json({
+      ResponseFormatter.sendSuccess(res, {
         ...snapshot,
         onlineUserIds: this._presenceService.getOnlineUserIds(roomId),
       });
@@ -159,7 +160,7 @@ export class RoomController {
     try {
       const roomId = this.getRequiredParam(req, 'roomId');
       const data = await this._createRoomInviteUseCase.execute(roomId, req.user.id);
-      res.status(HttpStatus.Created).json(data);
+      ResponseFormatter.sendCreated(res, data);
     } catch (error) {
       next(error);
     }
@@ -169,7 +170,7 @@ export class RoomController {
     try {
       const roomId = this.getRequiredParam(req, 'roomId');
       const data = await this._regenerateRoomInviteUseCase.execute(roomId, req.user.id);
-      res.status(HttpStatus.OK).json(data);
+      ResponseFormatter.sendSuccess(res, data);
     } catch (error) {
       next(error);
     }
@@ -179,7 +180,7 @@ export class RoomController {
     try {
       const roomId = this.getRequiredParam(req, 'roomId');
       const data = await this._listRoomInvitesUseCase.execute(roomId, req.user.id);
-      res.status(HttpStatus.OK).json(data);
+      ResponseFormatter.sendSuccess(res, data);
     } catch (error) {
       next(error);
     }
@@ -190,7 +191,7 @@ export class RoomController {
       const roomId = this.getRequiredParam(req, 'roomId');
       const inviteId = req.params.inviteId || 'all';
       await this._revokeRoomInviteUseCase.execute(roomId, inviteId, req.user.id);
-      res.status(HttpStatus.NoContent).send();
+      ResponseFormatter.sendNoContent(res);
     } catch (error) {
       next(error);
     }
@@ -200,7 +201,7 @@ export class RoomController {
     try {
       const roomId = this.getRequiredParam(req, 'roomId');
       const data = await this._getRoomSettingsUseCase.execute(roomId, req.user.id);
-      res.status(HttpStatus.OK).json(data);
+      ResponseFormatter.sendSuccess(res, data);
     } catch (error) {
       next(error);
     }
@@ -218,8 +219,8 @@ export class RoomController {
         description,
         visibility
       });
-      
-      res.status(HttpStatus.OK).json(data);
+
+      ResponseFormatter.sendSuccess(res, data);
     } catch (error) {
       next(error);
     }
@@ -234,7 +235,7 @@ export class RoomController {
         hostUserId: req.user.id,
         targetUserId,
       });
-      res.status(HttpStatus.NoContent).send();
+      ResponseFormatter.sendNoContent(res);
     } catch (error) {
       next(error);
     }
@@ -257,7 +258,7 @@ export class RoomController {
         overrides,
       });
 
-      res.status(HttpStatus.OK).json(result);
+      ResponseFormatter.sendSuccess(res, result);
     } catch (error) {
       next(error);
     }
@@ -273,7 +274,7 @@ export class RoomController {
         userId,
       });
 
-      res.status(HttpStatus.NoContent).send();
+      ResponseFormatter.sendNoContent(res);
     } catch (error) {
       next(error);
     }
@@ -288,7 +289,7 @@ export class RoomController {
         hostUserId: req.user.id,
       });
 
-      res.status(HttpStatus.NoContent).send();
+      ResponseFormatter.sendNoContent(res);
     } catch (error) {
       next(error);
     }
@@ -324,7 +325,7 @@ export class RoomController {
       const userId = req.user.id;
 
       const data = await this._getVideoConfigUseCase.execute(roomId, userId);
-      res.status(HttpStatus.OK).json(data);
+      ResponseFormatter.sendSuccess(res, data);
     } catch (error) {
       next(error);
     }

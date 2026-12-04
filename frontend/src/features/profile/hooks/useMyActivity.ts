@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getMyActivity } from "../../../api/endpoints/userAPI";
+import { unwrapData } from "../../../shared/utils/responseUnwrapper";
 import toast from "react-hot-toast";
 
 export interface UserActivityStats {
@@ -16,7 +17,7 @@ export function useMyActivity() {
     const fetchActivity = async () => {
       try {
         const response = await getMyActivity();
-        setActivity(response.data);
+        setActivity(unwrapData<UserActivityStats>(response.data));
       } catch (error) {
         console.error("Failed to fetch user activity:", error);
         toast.error("Failed to load activity statistics");

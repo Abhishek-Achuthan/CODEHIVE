@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { getReports, updateReportStatus, banUser, warnUser, getRoomChatHistory } from '../../../api/endpoints/adminApi';
+import { unwrapData } from '../../../shared/utils/responseUnwrapper';
 import { BaseError } from '../../../shared/errors/BaseError';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../../../shared/ui/dialog/Dialog';
 import AdminLayout from '../../../layouts/AdminLayout';
@@ -56,8 +57,9 @@ export const ReportsManagementPage: React.FC = () => {
     try {
       setLoading(true);
       const res = await getReports(page, limit);
-      setReports(res.data.data);
-      setTotalPages(Math.ceil(res.data.total / limit));
+      const result = unwrapData<{ data: ReportItem[], total: number }>(res.data);
+      setReports(result.data);
+      setTotalPages(Math.ceil(result.total / limit));
     } catch (error) {
       toast.error(error instanceof BaseError ? error.message : 'Failed to fetch reports');
     } finally {
@@ -121,7 +123,7 @@ export const ReportsManagementPage: React.FC = () => {
     setChatHistory([]);
     try {
       const res = await getRoomChatHistory(roomId);
-      setChatHistory(res.data);
+      setChatHistory(unwrapData<RoomMessageResponse[]>(res.data));
     } catch (error) {
       toast.error('Failed to load chat history');
     } finally {

@@ -1,10 +1,10 @@
 import { inject, injectable } from 'tsyringe';
 import { type IUpdateUserProfileUseCase } from '../../../application/useCase/interface/user/IUpdateUserProfileUseCase';
 import { NextFunction, Request, Response } from 'express';
-import { HttpStatus } from '../../../shared/httpStatusCode';
 import { UpdateUserProfileSchema } from '../../validation/userValidations';
 import { type IApplyForMentorUseCase } from '../../../application/useCase/interface/user/IApplyForMentorUseCase';
 import { type IGetUserActivityUseCase } from '../../../application/useCase/interface/user/IGetUserActivityUseCase';
+import { ResponseFormatter } from '../../../shared/response/ResponseFormatter';
 
 
 @injectable()
@@ -28,7 +28,7 @@ export class UserController {
         userId
       );
 
-      res.status(HttpStatus.OK).json(updatedProfile);
+      ResponseFormatter.sendSuccess(res, updatedProfile);
     } catch (error) {
       next(error);
     }
@@ -40,7 +40,7 @@ export class UserController {
 
       const data = await this._applyForMentorUseCase.execute(userId);
 
-      res.status(HttpStatus.OK).json(data);
+      ResponseFormatter.sendSuccess(res, data);
     } catch (error) {
       next(error)
     }
@@ -50,7 +50,7 @@ export class UserController {
     try {
       const userId = req.user.id;
       const data = await this._getUserActivityUseCase.execute(userId);
-      res.status(HttpStatus.OK).json(data);
+      ResponseFormatter.sendSuccess(res, data);
     } catch (error) {
       next(error);
     }

@@ -5,87 +5,113 @@ import type * as AuthType from "../shared/types/api/auth";
 
 import { BaseError } from "../shared/errors/BaseError";
 import { APP_MESSAGES } from "../shared/constants/messages";
+import { unwrapData, unwrapMessage } from "../shared/utils/responseUnwrapper";
+
+interface MessageResponse {
+  message: string;
+}
 
 export class AuthService {
-  static async register(otp: string, data: AuthType.RegisterData) {
+  static async register(otp: string, data: AuthType.RegisterData): Promise<MessageResponse> {
     try {
       const response = await AuthApi.registerUser(otp, data);
-      return response.data;
+      const message = unwrapMessage(response.data);
+      return { message };
     } catch (error) {
       this.handleError(error); 
+      throw error;
     }
   }
 
-  static async login(data: AuthType.LoginData) {
+  static async login(data: AuthType.LoginData): Promise<{ user: AuthType.UserApi; accessToken: string; message: string }> {
     try {
       const response = await AuthApi.userLogin(data);
-      return response.data;
+      const envelope = response.data as Record<string, unknown>;
+      const message = typeof envelope?.message === 'string' ? envelope.message : '';
+      const inner = unwrapData<{ user: AuthType.UserApi; accessToken: string }>(response.data);
+      return { ...inner, message };
     } catch (error) {
       this.handleError(error);
+      throw error;
     }
   }
 
-  static async sendOtp(data: AuthType.OTPData) {
+  static async sendOtp(data: AuthType.OTPData): Promise<MessageResponse> {
     try {
       const response = await AuthApi.sendOTP(data);
-      return response
+      const message = unwrapMessage(response.data);
+      return { message };
     } catch (error) {
       this.handleError(error)
       throw error
     }
   }
 
-  static async resendOtp(id: string) {
+  static async resendOtp(id: string): Promise<MessageResponse> {
     try {
       const response = await AuthApi.resendOTP(id);
-      return response.data;
+      const message = unwrapMessage(response.data);
+      return { message };
     } catch (error) {
       this.handleError(error);
+      throw error;
     }
   }
 
-  static async forgotPasswordSendOtp(data: AuthType.ForgotPasswordData) {
+  static async forgotPasswordSendOtp(data: AuthType.ForgotPasswordData): Promise<MessageResponse> {
     try {
       const response = await AuthApi.forgotPasswordSendOtp(data);
-      return response.data;
+      const message = unwrapMessage(response.data);
+      return { message };
     } catch (error) {
       this.handleError(error);
+      throw error;
     }
   }
 
-  static async forgotPasswordVerifyOtp(otp: string, email: string) {
+  static async forgotPasswordVerifyOtp(otp: string, email: string): Promise<{ verified: boolean; message: string }> {
     try {
       const response = await AuthApi.forgotPasswordVerifyOtp(otp, email);
-      return response.data;
+      const envelope = response.data as Record<string, unknown>;
+      const message = typeof envelope?.message === 'string' ? envelope.message : '';
+      const inner = unwrapData<boolean>(response.data);
+      return { verified: inner, message };
     } catch (error) {
       this.handleError(error);
+      throw error;
     }
   }
 
-  static async resetPassword(data: AuthType.ResetPasswordData) {
+  static async resetPassword(data: AuthType.ResetPasswordData): Promise<MessageResponse> {
     try {
       const response = await AuthApi.resetPassword(data);
-      return response.data
+      const message = unwrapMessage(response.data);
+      return { message };
     } catch (error) {
       this.handleError(error);
+      throw error;
     }
   }
 
-  static async changePassword(data:AuthType.changePasswordData) {
+  static async changePassword(data:AuthType.changePasswordData): Promise<MessageResponse> {
     try {
       const response = await AuthApi.changePassword(data);
-      return response.data;
+      const message = unwrapMessage(response.data);
+      return { message };
     } catch (error) {
       this.handleError(error);
+      throw error;
     }
   }
 
-  static async setPassword(data: AuthType.SetPasswordData) {
+  static async setPassword(data: AuthType.SetPasswordData): Promise<MessageResponse> {
     try {
       const response = await AuthApi.setPassword(data);
-      return response.data;
+      const message = unwrapMessage(response.data);
+      return { message };
     } catch (error) {
       this.handleError(error);
+      throw error;
     }
   }
 
@@ -97,12 +123,16 @@ export class AuthService {
     }
   }
 
-  static async googleLogin(idToken:string) {
+  static async googleLogin(idToken:string): Promise<{ user: AuthType.UserApi; accessToken: string; message: string }> {
     try {
       const response = await AuthApi.googleLogin(idToken);
-      return response.data;
+      const envelope = response.data as Record<string, unknown>;
+      const message = typeof envelope?.message === 'string' ? envelope.message : '';
+      const inner = unwrapData<{ user: AuthType.UserApi; accessToken: string }>(response.data);
+      return { ...inner, message };
     } catch (error) {
       this.handleError(error)
+      throw error;
     }
   }
 

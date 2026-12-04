@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from 'express';
 import { inject, injectable } from 'tsyringe';
 import type { INotificationService } from '../../../application/ports/notifications/INotificationService';
 import { HttpStatus } from '../../../shared/httpStatusCode';
+import { ResponseFormatter } from '../../../shared/response/ResponseFormatter';
 
 @injectable()
 export class NotificationController {
@@ -22,7 +23,7 @@ export class NotificationController {
 
       const result = await this._notificationService.getUserNotifications(userId, page, limit);
 
-      res.status(HttpStatus.OK).json(result);
+      ResponseFormatter.sendSuccess(res, result);
     } catch (error) {
       next(error);
     }
@@ -40,7 +41,7 @@ export class NotificationController {
 
       await this._notificationService.markAsRead(id, userId);
 
-      res.status(HttpStatus.OK).json({ success: true, message: 'Notification marked as read' });
+      ResponseFormatter.sendSuccess(res, undefined, 'Notification marked as read');
     } catch (error) {
       next(error);
     }
@@ -56,7 +57,7 @@ export class NotificationController {
 
       await this._notificationService.markAllAsRead(userId);
 
-      res.status(HttpStatus.OK).json({ success: true, message: 'All notifications marked as read' });
+      ResponseFormatter.sendSuccess(res, undefined, 'All notifications marked as read');
     } catch (error) {
       next(error);
     }
