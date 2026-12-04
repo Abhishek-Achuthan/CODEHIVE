@@ -36,8 +36,7 @@ export default function DashboardPage() {
 
   const { insights, loading: insightsLoading } = useMentorInsights(isMentor);
 
-  // const activeRooms = rooms?.items?.slice(0, 4) || [];
-  const activeRooms = rooms?.items.filter((rooms) => rooms.status === 'ACTIVE').slice(0,4) || [] 
+  const activeRooms = rooms?.items?.filter((rooms) => rooms.status === 'ACTIVE').slice(0, 4) ?? []
 
   const upcomingSessions = sessions?.slice(0, 3) || [];
 

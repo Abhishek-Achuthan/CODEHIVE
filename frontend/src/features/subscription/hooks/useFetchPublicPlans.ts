@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import apiClient from "../../../api/apiClient";
 import { API_ROUTES } from "../../../constants/apiRoutes";
+import { unwrapPaginated } from "../../../shared/utils/responseUnwrapper";
 import type { PlanView } from "../../../shared/types/view/PlanView";
 
 export function useFetchPublicPlans() {
@@ -13,10 +14,7 @@ export function useFetchPublicPlans() {
     setError(null);
     try {
       const response = await apiClient.get(API_ROUTES.PLANS.LIST({ limit: 20 }));
-      const items: PlanView[] = Array.isArray(response.data?.items)
-        ? response.data.items
-        : [];
-      // Only show public, active plans sorted by sortOrder
+      const { items } = unwrapPaginated<PlanView>(response.data);
       const visible = items
         .filter((p) => p.isActive && p.isPublic)
         .sort((a, b) => a.sortOrder - b.sortOrder);
