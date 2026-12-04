@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { AlertCircle, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import * as InviteAPI from "../../../api/endpoints/inviteAPI";
+import { unwrapData } from "../../../shared/utils/responseUnwrapper";
 import type { InvitePreviewResponse } from "../../../shared/types/api/roomInvite";
 import { formatRoomAccessError } from "../authorization/lifecycleMessages";
 
@@ -23,7 +24,7 @@ const JoinViaInvitePage = () => {
 
     InviteAPI.previewInvite(inviteCode)
       .then((res) => {
-        setPreview(res.data as InvitePreviewResponse);
+        setPreview(unwrapData<InvitePreviewResponse>(res.data));
         setError(null);
       })
       .catch(() => {
@@ -38,7 +39,7 @@ const JoinViaInvitePage = () => {
     setJoining(true);
     try {
       const res = await InviteAPI.joinViaInvite(inviteCode);
-      const data = res.data as { roomId: string };
+      const data = unwrapData<{ roomId: string }>(res.data);
       navigate(`/room/${data.roomId}`, { replace: true });
     } catch (err: unknown) {
       const message =

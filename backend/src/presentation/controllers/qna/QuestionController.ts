@@ -1,9 +1,9 @@
 import { NextFunction, Request, Response } from 'express';
 import { inject, injectable } from 'tsyringe';
 import sanitizeHtml from 'sanitize-html';
-import { HttpStatus } from '../../../shared/httpStatusCode';
 import { RESPONSE_MESSAGES } from '../../../shared/constants/responseMessage';
 import { ERROR_MESSAGES } from '../../../shared/constants/errorMessages';
+import { ResponseFormatter } from '../../../shared/response/ResponseFormatter';
 import {
   CreateQuestionSchema,
   QuestionListSchema,
@@ -103,11 +103,7 @@ export class QuestionController {
 
       const created = await this._createQuestionUseCase.execute(payload);
 
-      res.status(HttpStatus.Created).json({
-        success: true,
-        messsage: RESPONSE_MESSAGES.QA.QUESTION_POSTED,
-        data: created,
-      });
+      return ResponseFormatter.sendCreated(res, created, RESPONSE_MESSAGES.QA.QUESTION_POSTED);
     } catch (error) {
       next(error);
     }
@@ -120,7 +116,7 @@ export class QuestionController {
 
       await this._removeAcceptedAnswerUseCase.execute(userId, questionId);
 
-      return res.status(HttpStatus.NoContent).send();
+      return ResponseFormatter.sendNoContent(res);
     } catch (error) {
       next(error);
     }
@@ -139,7 +135,7 @@ export class QuestionController {
         value
       );
 
-      return res.status(HttpStatus.OK).json(result);
+      return ResponseFormatter.sendSuccess(res, result, RESPONSE_MESSAGES.QA.VOTE_REGISTERED);
     } catch (error) {
       next(error);
     }
@@ -151,7 +147,7 @@ export class QuestionController {
 
       const data = await this._listQuestionUseCase.execute(parsedData);
 
-      res.status(HttpStatus.OK).json(data);
+      return ResponseFormatter.sendPaginated(res, data, undefined, parsedData.page, parsedData.limit);
     } catch (error) {
       next(error);
     }
@@ -164,7 +160,7 @@ export class QuestionController {
 
       const data = await this._getQuestionUseCase.execute(questionId, userId);
 
-      res.status(HttpStatus.OK).json(data);
+      return ResponseFormatter.sendSuccess(res, data);
     } catch (error) {
       next(error);
     }
@@ -176,7 +172,7 @@ export class QuestionController {
 
       const data = await this._relatedQuestionUseCase.execute(questionId);
 
-      res.status(HttpStatus.OK).json(data);
+      return ResponseFormatter.sendSuccess(res, data);
     } catch (error) {
       next(error);
     }
@@ -194,13 +190,13 @@ export class QuestionController {
         userId
       );
 
-      res.status(HttpStatus.OK).json({
-        success: true,
-        data: isBookmarked,
-        message: isBookmarked
+      return ResponseFormatter.sendSuccess(
+        res,
+        isBookmarked,
+        isBookmarked
           ? RESPONSE_MESSAGES.QA.SAVE_QUESTION
           : RESPONSE_MESSAGES.QA.UNSAVE_QUESTION,
-      });
+      );
     } catch (error) {
       next(error);
     }
@@ -215,7 +211,7 @@ export class QuestionController {
 
       const data = await this._unsaveQuestionUseCase.execute(questionId,userId);
 
-      res.status(HttpStatus.OK).json(!!data);
+      return ResponseFormatter.sendSuccess(res, !!data);
       
     } catch (error) {
       next(error)
@@ -256,11 +252,7 @@ export class QuestionController {
         userId
       );
 
-      res.status(HttpStatus.OK).json({
-        success: true,
-        message: RESPONSE_MESSAGES.QA.QUESTION_UPDATED,
-        data: updated,
-      });
+      return ResponseFormatter.sendSuccess(res, updated, RESPONSE_MESSAGES.QA.QUESTION_UPDATED);
     } catch (error) {
       next(error);
     }
@@ -289,7 +281,7 @@ export class QuestionController {
         parsedData
       );
 
-      return res.status(HttpStatus.OK).json(data);
+      return ResponseFormatter.sendPaginated(res, data, undefined, parsedData.page, parsedData.limit);
     } catch (error) {
       next(error);
     }
@@ -310,7 +302,7 @@ export class QuestionController {
         queryParams
       );
 
-      return res.status(HttpStatus.OK).json(result);
+      return ResponseFormatter.sendSuccess(res, result);
     } catch (error) {
       next(error);
     }
@@ -328,11 +320,7 @@ export class QuestionController {
         inputData
       );
 
-      return res.status(HttpStatus.OK).json({
-        success: true,
-        message: RESPONSE_MESSAGES.QA.ANSWER_ACCEPTED,
-        data: acceptedAnswer,
-      });
+      return ResponseFormatter.sendSuccess(res, acceptedAnswer, RESPONSE_MESSAGES.QA.ANSWER_ACCEPTED);
     } catch (error) {
       next(error);
     }
@@ -348,7 +336,7 @@ export class QuestionController {
 
       const result = await this._aiAssistantUseCase.execute(input);
 
-      res.status(HttpStatus.OK).json(result);
+      return ResponseFormatter.sendSuccess(res, result);
 
     } catch (error) {
       next(error);
@@ -361,7 +349,7 @@ export class QuestionController {
 
       const created = await this._createAiChatSessionUseCase.execute(userId);
 
-      return res.status(HttpStatus.Created).json(created);
+      return ResponseFormatter.sendCreated(res, created);
     } catch (error) {
       next(error);
     }
@@ -375,7 +363,7 @@ export class QuestionController {
 
       const sessions = await this._listAiChatSessionsUseCase.execute(userId, limit);
 
-      return res.status(HttpStatus.OK).json(sessions);
+      return ResponseFormatter.sendSuccess(res, sessions);
     } catch (error) {
       next(error);
     }
@@ -390,7 +378,7 @@ export class QuestionController {
 
       const messages = await this._getAiChatMessagesUseCase.execute(userId, sessionId, limit);
 
-      return res.status(HttpStatus.OK).json(messages);
+      return ResponseFormatter.sendSuccess(res, messages);
     } catch (error) {
       next(error);
     }
@@ -401,7 +389,7 @@ export class QuestionController {
       const { questionId } = ValidIdSchema.parse({ questionId: req.params.id });
       const userId = req.user.id;
       await this._deleteQuestionUseCase.execute(userId, questionId);
-      res.status(HttpStatus.NoContent).send();
+      return ResponseFormatter.sendNoContent(res);
     } catch (error) {
       next(error);
     }

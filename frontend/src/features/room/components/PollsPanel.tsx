@@ -38,7 +38,7 @@ const PollsPanel: React.FC<PollsPanelProps> = ({
       setIsLoadingClosed(true);
       RoomService.getClosedPoll(roomId)
         .then((data) => {
-          setFetchedClosedPolls(data);
+          setFetchedClosedPolls(data.map(p => ({ ...p, expiresAt: p.expiresAt ?? undefined })));
         })
         .catch((err) => {
           console.error(err);

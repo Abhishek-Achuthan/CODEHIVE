@@ -5,7 +5,7 @@ import type { IPostAnswerUseCase } from '../../../application/useCase/interface/
 import { RESPONSE_MESSAGES } from '../../../shared/constants/responseMessage';
 import type { IListAnswerUseCase } from '../../../application/useCase/interface/qna/IListAnswerUseCase';
 import { AnswerSort } from '../../../domain/types/AnswerSort';
-import { HttpStatus } from '../../../shared/httpStatusCode';
+import { ResponseFormatter } from '../../../shared/response/ResponseFormatter';
 import {
   PostAnswerSchema,
   AnswerListSchema,
@@ -65,11 +65,7 @@ export class AnswerController {
         answerText: cleanHtml,
       });
 
-      return res.status(HttpStatus.Created).json({
-        success: true,
-        message: RESPONSE_MESSAGES.QA.ANSWER_POSTED,
-        data,
-      });
+      return ResponseFormatter.sendCreated(res, data, RESPONSE_MESSAGES.QA.ANSWER_POSTED);
     } catch (error) {
       next(error);
     }
@@ -90,7 +86,7 @@ export class AnswerController {
         ...(validated.search ? { search: validated.search } : {}),
       });
 
-      return res.status(HttpStatus.OK).json(data);
+      return ResponseFormatter.sendPaginated(res, data, undefined, validated.page, validated.limit);
     } catch (error) {
       next(error);
     }
@@ -130,11 +126,7 @@ export class AnswerController {
 
       const updatedAns = await this._editAnswerUseCase.execute(data);
 
-      return res.status(HttpStatus.OK).json({
-        success: true,
-        message: RESPONSE_MESSAGES.QA.ANSWER_UPDATED,
-        data: updatedAns,
-      });
+      return ResponseFormatter.sendSuccess(res, updatedAns, RESPONSE_MESSAGES.QA.ANSWER_UPDATED);
     } catch (error) {
       next(error);
     }
@@ -148,7 +140,7 @@ export class AnswerController {
 
       const data = await this._getAnswerUseCase.execute(answerId);
 
-      return res.status(HttpStatus.OK).json(data);
+      return ResponseFormatter.sendSuccess(res, data);
     } catch (error) {
       next(error);
     }
@@ -163,7 +155,7 @@ export class AnswerController {
 
       const result = await this._voteAnswerUseCase.execute(answerId, userId, value);
 
-      return res.status(HttpStatus.OK).json(result);
+      return ResponseFormatter.sendSuccess(res, result);
     } catch (error) {
       next(error);
     }
@@ -174,7 +166,7 @@ export class AnswerController {
       const { answerId } = ValidAnswerIdSchema.parse({ answerId: req.params.answerId });
       const userId = req.user.id;
       await this._deleteAnswerUseCase.execute(userId, answerId);
-      res.status(HttpStatus.NoContent).send();
+      return ResponseFormatter.sendNoContent(res);
     } catch (error) {
       next(error);
     }

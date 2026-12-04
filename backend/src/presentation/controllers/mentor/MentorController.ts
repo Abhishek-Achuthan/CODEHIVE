@@ -9,8 +9,8 @@ import { type IAddAvailabilityExceptionUseCase } from '../../../application/useC
 import { type IViewMentorProfileUseCase } from '../../../application/useCase/interface/mentor/IViewMentorProfileUseCase';
 import { type IGetMentorInsightsUseCase } from '../../../application/useCase/interface/session/IGetMentorInsightsUseCase';
 import { type IGetMentorReviewsUseCase } from '../../../application/useCase/interface/session/IGetMentorReviewsUseCase';
-import { HttpStatus } from '../../../shared/httpStatusCode';
 import { RESPONSE_MESSAGES } from '../../../shared/constants/responseMessage';
+import { ResponseFormatter } from '../../../shared/response/ResponseFormatter';
 import {
   MentorListQuerySchema,
   MentorIdParamSchema,
@@ -48,7 +48,7 @@ export class MentorController {
       const params = MentorListQuerySchema.parse(req.query);
 
       const result = await this._listMentors.execute(params, userId);
-      res.status(HttpStatus.OK).json(result);
+      ResponseFormatter.sendSuccess(res, result);
     } catch (error) {
       next(error);
     }
@@ -59,7 +59,7 @@ export class MentorController {
       const { mentorId } = MentorIdParamSchema.parse(req.params);
 
       const result = await this._getAvailability.execute(mentorId);
-      res.status(HttpStatus.OK).json(result);
+      ResponseFormatter.sendSuccess(res, result);
     } catch (error) {
       next(error);
     }
@@ -71,7 +71,7 @@ export class MentorController {
       const { date } = GetAvailableSlotsQuerySchema.parse(req.query);
 
       const result = await this._getAvailableSlots.execute(mentorId, date);
-      res.status(HttpStatus.OK).json(result);
+      ResponseFormatter.sendSuccess(res, result);
     } catch (error) {
       next(error);
     }
@@ -84,7 +84,7 @@ export class MentorController {
         mentorId: id,
         ...req.body,
       });
-      res.status(HttpStatus.Created).json(result);
+      ResponseFormatter.sendCreated(res, result);
     } catch (error) {
       next(error);
     }
@@ -94,7 +94,7 @@ export class MentorController {
     try {
       const { id } = req.user;
       const result = await this._getAvailability.execute(id);
-      res.status(HttpStatus.OK).json(result);
+      ResponseFormatter.sendSuccess(res, result);
     } catch (error) {
       next(error);
     }
@@ -106,10 +106,7 @@ export class MentorController {
       const { id: availabilityId } = AvailabilityIdParamSchema.parse(req.params);
 
       const result = await this._deleteAvailability.execute(availabilityId, mentorId);
-      res.status(HttpStatus.OK).json({
-        message: RESPONSE_MESSAGES.MENTOR.AVAILABILITY_RULE_DELETED,
-        data: result,
-      });
+      ResponseFormatter.sendSuccess(res, result, RESPONSE_MESSAGES.MENTOR.AVAILABILITY_RULE_DELETED);
     } catch (error) {
       next(error);
     }
@@ -122,10 +119,7 @@ export class MentorController {
       const { date } = AddExceptionBodySchema.parse(req.body);
 
       const result = await this._addException.execute(availabilityId, mentorId, date);
-      res.status(HttpStatus.OK).json({
-        message: RESPONSE_MESSAGES.MENTOR.EXCEPTION_DATE_ADDED,
-        data: result,
-      });
+      ResponseFormatter.sendSuccess(res, result, RESPONSE_MESSAGES.MENTOR.EXCEPTION_DATE_ADDED);
     } catch (error) {
       next(error);
     }
@@ -135,7 +129,7 @@ export class MentorController {
     try {
       const { mentorId } = req.params;
       const result = await this._viewMentorProfile.execute(mentorId as string);
-      res.status(HttpStatus.OK).json(result);
+      ResponseFormatter.sendSuccess(res, result);
     } catch (error) {
       next(error);
     }
@@ -145,7 +139,7 @@ export class MentorController {
     try {
       const { id } = req.user;
       const result = await this._getInsights.execute(id);
-      res.status(HttpStatus.OK).json(result);
+      ResponseFormatter.sendSuccess(res, result);
     } catch (error) {
       next(error);
     }
@@ -158,7 +152,7 @@ export class MentorController {
       const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 10;
       
       const result = await this._getReviews.execute(id, page, limit);
-      res.status(HttpStatus.OK).json(result);
+      ResponseFormatter.sendSuccess(res, result);
     } catch (error) {
       next(error);
     }

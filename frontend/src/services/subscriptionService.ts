@@ -6,13 +6,13 @@ import type {
   CurrentSubscription,
   SubscriptionCheckoutSessionResponse,
 } from "../shared/types/api/subscription";
+import { unwrapData } from "../shared/utils/responseUnwrapper";
 
 export class SubscriptionService {
   static async getMySubscription(): Promise<CurrentSubscription | null> {
     try {
       const response = await SubscriptionApi.getMySubscription();
-      const data = response.data;
-      return data ?? null;
+      return unwrapData<CurrentSubscription>(response.data);
     } catch (error) {
       if (error instanceof AxiosError && error.response?.status === 404) {
         return null;
@@ -27,7 +27,7 @@ export class SubscriptionService {
   ): Promise<SubscriptionCheckoutSessionResponse> {
     try {
       const response = await SubscriptionApi.createCheckoutSession(payload);
-      return response.data as SubscriptionCheckoutSessionResponse;
+      return unwrapData<SubscriptionCheckoutSessionResponse>(response.data);
     } catch (error) {
       this.handleError(error);
       throw error;

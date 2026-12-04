@@ -5,7 +5,6 @@ import type { IRoomEventEmitter } from '../../../application/ports/realtime/IRoo
 import type { ICreatePollUseCase } from '../../../application/useCase/interface/poll/ICreatePollUseCase';
 import type { ISubmitPollVoteUseCase } from '../../../application/useCase/interface/poll/ISubmitPollVoteUseCase';
 import { BadRequestError } from '../../../core/errors/BadRequestError';
-import { HttpStatus } from '../../../shared/httpStatusCode';
 import {
   createPollSchema,
   submitPollVoteSchema,
@@ -14,6 +13,7 @@ import type { IGetActivePollUseCase } from '../../../application/useCase/interfa
 import type { IClosePollUseCase } from '../../../application/useCase/interface/poll/IClosePollUseCase';
 import { PollEntity } from '../../../domain/entities/room/PollEntity';
 import type { IGetClosePollUseCase } from '../../../application/useCase/interface/poll/IGetClosePollUseCase';
+import { ResponseFormatter } from '../../../shared/response/ResponseFormatter';
 
 @injectable()
 export class PollController {
@@ -53,7 +53,7 @@ export class PollController {
 
       this._roomEventEmitter.emitPollCreated(poll.roomId, poll);
 
-      res.status(HttpStatus.Created).json(poll);
+      ResponseFormatter.sendCreated(res, poll);
     } catch (error) {
       next(error);
     }
@@ -74,7 +74,7 @@ export class PollController {
 
       this._roomEventEmitter.emitPollVoted(roomId, poll);
 
-      res.status(HttpStatus.OK).json(poll);
+      ResponseFormatter.sendSuccess(res, poll);
     } catch (error) {
       next(error);
     }
@@ -87,7 +87,7 @@ export class PollController {
 
       const activePoll = await this._getActivePollUseCase.execute({ roomId, userId });
 
-      res.status(HttpStatus.OK).json(activePoll);
+      ResponseFormatter.sendSuccess(res, activePoll);
     } catch (error) {
       next(error);
     }
@@ -105,19 +105,19 @@ export class PollController {
         roomId,
       });
 
-      this._roomEventEmitter.emitPollEnded((poll as PollEntity).roomId,poll as PollEntity);
+      this._roomEventEmitter.emitPollEnded((poll as PollEntity).roomId, poll as PollEntity);
 
-      res.status(HttpStatus.OK).json(poll);
+      ResponseFormatter.sendSuccess(res, poll);
     } catch (error) {
       next(error);
     }
   }
 
-  async handleGetClosedPoll(req: Request, res: Response,next : NextFunction) {
+  async handleGetClosedPoll(req: Request, res: Response, next: NextFunction) {
     try {
-      const roomId = this.getRequiredParam(req,'roomId');
+      const roomId = this.getRequiredParam(req, 'roomId');
       const closedPolls = await this._getClosePollUseCase.execute(roomId);
-      res.status(HttpStatus.OK).json(closedPolls)
+      ResponseFormatter.sendSuccess(res, closedPolls);
     } catch (error) {
       next(error);
     }

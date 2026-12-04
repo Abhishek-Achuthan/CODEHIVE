@@ -3,6 +3,7 @@ import * as PlanApi from "../api/endpoints/planAPI";
 import { AxiosError } from "axios";
 import type { CreatePlanPayload, UpdatePlanPayload } from "../shared/types/view/PlanView";
 import type { ListPlansApiResponse, PlanApiResponse } from "../shared/types/api/admin";
+import { unwrapData, unwrapPaginated } from "../shared/utils/responseUnwrapper";
 
 export class PlanService {
   static async listPlans(
@@ -12,7 +13,7 @@ export class PlanService {
   ): Promise<ListPlansApiResponse> {
     try {
       const response = await PlanApi.getPlans({ page, limit, search });
-      return response.data as ListPlansApiResponse;
+      return unwrapPaginated<PlanApiResponse>(response.data);
     } catch (error) {
       this.handleError(error);
       throw error;
@@ -22,7 +23,7 @@ export class PlanService {
   static async createPlan(payload: CreatePlanPayload): Promise<PlanApiResponse> {
     try {
       const response = await PlanApi.createPlan(payload);
-      return response.data as PlanApiResponse;
+      return unwrapData<PlanApiResponse>(response.data);
     } catch (error) {
       this.handleError(error);
       throw error;
@@ -32,7 +33,7 @@ export class PlanService {
   static async updatePlan(id: string, payload: UpdatePlanPayload): Promise<PlanApiResponse> {
     try {
       const response = await PlanApi.updatePlan(id, payload);
-      return response.data as PlanApiResponse;
+      return unwrapData<PlanApiResponse>(response.data);
     } catch (error) {
       this.handleError(error);
       throw error;
@@ -42,7 +43,7 @@ export class PlanService {
   static async archivePlan(id: string): Promise<PlanApiResponse> {
     try {
       const response = await PlanApi.archivePlan(id);
-      return response.data as PlanApiResponse;
+      return unwrapData<PlanApiResponse>(response.data);
     } catch (error) {
       this.handleError(error);
       throw error;

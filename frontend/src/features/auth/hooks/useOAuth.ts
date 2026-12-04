@@ -24,8 +24,7 @@ export function useOAuth() {
       }
 
       try {
-        const { message, data } = await AuthService.googleLogin(authCode);
-        const { user, accessToken } = data;
+        const { message, user, accessToken } = await AuthService.googleLogin(authCode);
 
         const userView = mapCurrentUserToView(user);
 

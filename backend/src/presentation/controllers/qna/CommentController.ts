@@ -4,6 +4,7 @@ import { CreateCommentUseCase } from '../../../application/useCase/qna/CreateCom
 import { GetCommentsUseCase } from '../../../application/useCase/qna/GetCommentsUseCase';
 import { UpdateCommentUseCase } from '../../../application/useCase/qna/UpdateCommentUseCase';
 import { DeleteCommentUseCase } from '../../../application/useCase/qna/DeleteCommentUseCase';
+import { ResponseFormatter } from '../../../shared/response/ResponseFormatter';
 
 @injectable()
 export class CommentController {
@@ -25,7 +26,7 @@ export class CommentController {
       }
 
       const comment = await this.createCommentUseCase.execute(answerId, authorId, content.trim());
-      res.status(201).json({ success: true, data: comment });
+      return ResponseFormatter.sendCreated(res, comment);
     } catch (error) {
       next(error);
     }
@@ -35,7 +36,7 @@ export class CommentController {
     try {
       const answerId = req.params.answerId as string;
       const comments = await this.getCommentsUseCase.execute(answerId);
-      res.status(200).json({ success: true, data: comments });
+      return ResponseFormatter.sendSuccess(res, comments);
     } catch (error) {
       next(error);
     }
@@ -52,7 +53,7 @@ export class CommentController {
       }
 
       const comment = await this.updateCommentUseCase.execute(commentId, authorId, content.trim());
-      res.status(200).json({ success: true, data: comment });
+      return ResponseFormatter.sendSuccess(res, comment);
     } catch (error) {
       next(error);
     }
@@ -64,7 +65,7 @@ export class CommentController {
       const authorId = req.user?.id as string;
 
       await this.deleteCommentUseCase.execute(commentId, authorId);
-      res.status(204).send();
+      return ResponseFormatter.sendNoContent(res);
     } catch (error) {
       next(error);
     }

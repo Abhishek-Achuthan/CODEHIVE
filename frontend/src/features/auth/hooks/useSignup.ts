@@ -16,7 +16,7 @@ export function useSignup() {
 
     try {
       const res = await AuthService.sendOtp({ email: data.email });
-      toast.success(res.data.message);
+      toast.success(res.message);
       return {
         success: true,
         expiryTimestamp: Date.now() + OTP_EXPIRY_MS,
@@ -36,11 +36,8 @@ export function useSignup() {
     try {
       const res = await AuthService.register(otp, values);
       toast.success(res.message);
-      if (res?.success) {
-        navigate("/login");
-        return true;
-      }
-      return false;
+      navigate("/login");
+      return true;
     } catch (error) {
       if (error instanceof BaseError) {
         toast.error(error.message);

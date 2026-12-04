@@ -3,8 +3,8 @@ import { inject, injectable } from 'tsyringe';
 import type { IPreviewInviteUseCase } from '../../../application/useCase/interface/room/IPreviewInviteUseCase';
 import type { IJoinRoomViaInviteUseCase } from '../../../application/useCase/interface/room/IJoinRoomViaInviteUseCase';
 import type { IPresenceService } from '../../../application/ports/presence/IPresenceService';
-import { HttpStatus } from '../../../shared/httpStatusCode';
 import { BadRequestError } from '../../../core/errors/BadRequestError';
+import { ResponseFormatter } from '../../../shared/response/ResponseFormatter';
 
 @injectable()
 export class InviteController {
@@ -24,7 +24,7 @@ export class InviteController {
 
       const preview = await this._previewInviteUseCase.execute(code, userId);
 
-      res.status(HttpStatus.OK).json(preview);
+      ResponseFormatter.sendSuccess(res, preview);
     } catch (error) {
       next(error);
     }
@@ -40,7 +40,7 @@ export class InviteController {
         userId,
       });
 
-      res.status(HttpStatus.OK).json({
+      ResponseFormatter.sendSuccess(res, {
         ...snapshot,
         onlineUserIds: this._presenceService.getOnlineUserIds(snapshot.roomId),
       });

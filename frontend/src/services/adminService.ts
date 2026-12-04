@@ -1,7 +1,12 @@
 import toast from "react-hot-toast";
 import * as AdminApi from "../api/endpoints/adminApi";
 import { AxiosError } from "axios";
-import type { ListUsersApiResponse, ListMentorApplicationsApiResponse } from "../shared/types/api/admin";
+import type {
+  ListUsersApiResponse,
+  ListMentorApplicationsApiResponse,
+  DashboardMetrics,
+} from "../shared/types/api/admin";
+import { unwrapData, unwrapMessage } from "../shared/utils/responseUnwrapper";
 
 export class AdminService {
   static async listUsers(
@@ -19,7 +24,7 @@ export class AdminService {
         sort,
         search
       );
-      return response.data as ListUsersApiResponse;
+      return unwrapData<ListUsersApiResponse>(response.data);
     } catch (error) {
       this.handleError(error);
       throw error;
@@ -29,7 +34,7 @@ export class AdminService {
   static async updateUserStatus(id: string, status: boolean) {
     try {
       const response = await AdminApi.updateUserStatus(id, status);
-      return response.data;
+      return unwrapMessage(response.data);
     } catch (error) {
       this.handleError(error);
     }
@@ -38,7 +43,7 @@ export class AdminService {
   static async banUser(userId: string, durationInDays: number | null, reason: string) {
     try {
       const response = await AdminApi.banUser(userId, durationInDays, reason);
-      return response.data;
+      return unwrapData(response.data);
     } catch (error) {
       this.handleError(error);
     }
@@ -47,7 +52,7 @@ export class AdminService {
   static async unbanUser(userId: string) {
     try {
       const response = await AdminApi.unbanUser(userId);
-      return response.data;
+      return unwrapData(response.data);
     } catch (error) {
       this.handleError(error);
     }
@@ -56,7 +61,7 @@ export class AdminService {
   static async warnUser(userId: string, reason: string) {
     try {
       const response = await AdminApi.warnUser(userId, reason);
-      return response.data;
+      return unwrapData(response.data);
     } catch (error) {
       this.handleError(error);
     }
@@ -69,7 +74,7 @@ export class AdminService {
   ): Promise<ListMentorApplicationsApiResponse> {
     try {
       const response = await AdminApi.getMentorApplications(page, pageSize, search);
-      return response.data as ListMentorApplicationsApiResponse;
+      return unwrapData<ListMentorApplicationsApiResponse>(response.data);
     } catch (error) {
       this.handleError(error);
       throw error;
@@ -79,17 +84,17 @@ export class AdminService {
   static async updateMentorStatus(id: string, status: 'approved' | 'rejected') {
     try {
       const response = await AdminApi.updateMentorStatus(id, status);
-      return response.data;
+      return unwrapMessage(response.data);
     } catch (error) {
       this.handleError(error);
       throw error;
     }
   }
 
-  static async getDashboardMetrics(timeFilterUser?: string, timeFilterRevenue?: string) {
+  static async getDashboardMetrics(timeFilterUser?: string, timeFilterRevenue?: string): Promise<DashboardMetrics> {
     try {
       const response = await AdminApi.getDashboardMetrics(timeFilterUser, timeFilterRevenue);
-      return response.data;
+      return unwrapData<DashboardMetrics>(response.data);
     } catch (error) {
       this.handleError(error);
       throw error;

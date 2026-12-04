@@ -6,6 +6,7 @@ import { HttpStatus } from '../../../shared/httpStatusCode';
 import type { IUpdateUserStatusUseCase } from '../../../application/useCase/interface/admin/IUpdateUserStatusUseCase';
 import { RESPONSE_MESSAGES } from '../../../shared/constants/responseMessage';
 import { ERROR_MESSAGES } from '../../../shared/constants/errorMessages';
+import { ResponseFormatter } from '../../../shared/response/ResponseFormatter';
 import { type IListMentorApplicationUseCase } from '../../../application/useCase/interface/admin/IListMentorApplicationUseCase';
 import { type IUpdateMentorStatusUseCase } from '../../../application/useCase/interface/admin/IUpdateMentorStatusUseCase';
 import type { IGetAdminReportsUseCase } from '../../../application/useCase/interface/admin/IGetAdminReportsUseCase';
@@ -61,7 +62,7 @@ export class AdminController {
         search as string
       );
 
-      return res.status(HttpStatus.OK).json(data);
+      return ResponseFormatter.sendSuccess(res, data);
     } catch (error) {
       next(error);
     }
@@ -77,7 +78,7 @@ export class AdminController {
 
       await this._updateUserStatusUseCase.execute(id, status);
 
-      res.status(HttpStatus.OK).json({ success: true, message: RESPONSE_MESSAGES.ADMIN.USER_STATUS_UPDATE });
+      ResponseFormatter.sendSuccess(res, undefined, RESPONSE_MESSAGES.ADMIN.USER_STATUS_UPDATE);
     } catch (error) {
       next(error);
     }
@@ -90,7 +91,7 @@ export class AdminController {
 
       const data = await this._listMentorApplicationUseCase.execute(Number(currentPage), Number(pageSize), String(search));
 
-      res.status(HttpStatus.OK).json(data)
+      ResponseFormatter.sendSuccess(res, data)
     } catch (error) {
       next(error);
     }
@@ -108,13 +109,13 @@ export class AdminController {
 
       await this._updateMentorStatusUseCase.execute(id, status);
 
-      res.status(HttpStatus.OK).json({
-        success: true,
-        message:
-          status === 'approved'
-            ? RESPONSE_MESSAGES.ADMIN.MENTOR_APPLICATION_APPROVED
-            : RESPONSE_MESSAGES.ADMIN.MENTOR_APPLICATION_REJECTED,
-      });
+      ResponseFormatter.sendSuccess(
+        res,
+        undefined,
+        status === 'approved'
+          ? RESPONSE_MESSAGES.ADMIN.MENTOR_APPLICATION_APPROVED
+          : RESPONSE_MESSAGES.ADMIN.MENTOR_APPLICATION_REJECTED,
+      );
     } catch (error) {
       next(error);
     }
@@ -126,7 +127,7 @@ export class AdminController {
       const limit = parseInt(req.query.limit as string) || 10;
       
       const data = await this._getAdminReportsUseCase.execute(page, limit);
-      res.status(HttpStatus.OK).json(data);
+      ResponseFormatter.sendSuccess(res, data);
     } catch (error) {
       next(error);
     }
@@ -143,7 +144,7 @@ export class AdminController {
       
       const adminId = req.user?.id as string;
       const updated = await this._updateReportStatusUseCase.execute(id as string, status, adminId);
-      res.status(HttpStatus.OK).json(updated);
+      ResponseFormatter.sendSuccess(res, updated);
     } catch (error) {
       next(error);
     }
@@ -158,7 +159,7 @@ export class AdminController {
       }
       
       const messages = await this._getAdminRoomChatHistoryUseCase.execute(roomId as string);
-      res.status(HttpStatus.OK).json(messages);
+      ResponseFormatter.sendSuccess(res, messages);
     } catch (error) {
       next(error);
     }
@@ -175,7 +176,7 @@ export class AdminController {
       }
 
       const updatedUser = await this._banUserUseCase.execute(userId, durationInDays || null, reason, adminId);
-      res.status(HttpStatus.OK).json(updatedUser);
+      ResponseFormatter.sendSuccess(res, updatedUser);
     } catch (error) {
       next(error);
     }
@@ -190,7 +191,7 @@ export class AdminController {
       }
 
       const updatedUser = await this._unbanUserUseCase.execute(userId);
-      res.status(HttpStatus.OK).json(updatedUser);
+      ResponseFormatter.sendSuccess(res, updatedUser);
     } catch (error) {
       next(error);
     }
@@ -206,7 +207,7 @@ export class AdminController {
       }
 
       const updatedUser = await this._warnUserUseCase.execute(userId, reason);
-      res.status(HttpStatus.OK).json(updatedUser);
+      ResponseFormatter.sendSuccess(res, updatedUser);
     } catch (error) {
       next(error);
     }
@@ -217,7 +218,7 @@ export class AdminController {
       const timeFilterUser = req.query.timeFilterUser as string || '30';
       const timeFilterRevenue = req.query.timeFilterRevenue as string || '30';
       const data = await this._getDashboardMetricsUseCase.execute(timeFilterUser, timeFilterRevenue);
-      res.status(HttpStatus.OK).json(data);
+      ResponseFormatter.sendSuccess(res, data);
     } catch (error) {
       next(error);
     }

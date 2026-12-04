@@ -7,6 +7,7 @@ import type {
     PaginatedBookedSessionResponse
 } from "../shared/types/api/session";
 import * as SessionAPI from '../api/endpoints/sessionAPI'
+import { unwrapData, unwrapPaginated } from '../shared/utils/responseUnwrapper'
 import { AxiosError, HttpStatusCode } from "axios";
 import { BaseError } from "../shared/errors/BaseError";
 import { APP_MESSAGES } from "../shared/constants/messages";
@@ -17,7 +18,7 @@ export class SessionService {
     static async bookSessionWithWallet(data: BookSessionRequest): Promise<SessionResponse> {
         try {
             const response = await SessionAPI.bookSessionWithWallet(data);
-            return response.data as SessionResponse;
+            return unwrapData<SessionResponse>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -26,7 +27,7 @@ export class SessionService {
     static async bookSessionWithStripe(data: BookSessionRequest): Promise<StripeBookSessionResponse> {
         try {
             const response = await SessionAPI.bookSessionWithStripe(data);
-            return response.data as StripeBookSessionResponse;
+            return unwrapData<StripeBookSessionResponse>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }
@@ -35,7 +36,7 @@ export class SessionService {
     static async getBookedSessions(params?: BookedSessionsParams): Promise<PaginatedBookedSessionResponse> {
         try {
             const response = await SessionAPI.getBookedSessions(params);
-            return response.data as PaginatedBookedSessionResponse;
+            return unwrapPaginated(response.data) as PaginatedBookedSessionResponse;
         } catch (error) {
             throw this.handleError(error);
         }
@@ -44,7 +45,7 @@ export class SessionService {
     static async getBookingReservation(reservationId: string): Promise<BookingReservationResponse> {
         try {
             const response = await SessionAPI.getBookingReservation(reservationId);
-            return response.data as BookingReservationResponse;
+            return unwrapData<BookingReservationResponse>(response.data);
         } catch (error) {
             throw this.handleError(error);
         }

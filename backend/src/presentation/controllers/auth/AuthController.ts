@@ -16,6 +16,9 @@ import type { IGithubLoginUseCase } from '../../../application/useCase/interface
 import type { IInitiateGithubOAuthUseCase } from '../../../application/useCase/interface/auth/IInitiateGithubOAuthUseCase';
 import type { IChangePasswordUseCase } from '../../../application/useCase/interface/auth/IChangePasswordUseCase';
 import type { ISetPasswordUseCase } from '../../../application/useCase/interface/auth/ISetPasswordUseCase';
+import { RESPONSE_MESSAGES } from '../../../shared/constants/responseMessage';
+import { ERROR_MESSAGES } from '../../../shared/constants/errorMessages';
+import { ResponseFormatter } from '../../../shared/response/ResponseFormatter';
 import {
   LoginUserSchema,
   RegisterUserSchema,
@@ -25,8 +28,6 @@ import {
   ChangePasswordSchema,
   SetPasswordSchema,
 } from '../../validation/auth';
-import { RESPONSE_MESSAGES } from '../../../shared/constants/responseMessage';
-import { ERROR_MESSAGES } from '../../../shared/constants/errorMessages';
 
 @injectable()
 export class AuthController {
@@ -78,9 +79,7 @@ export class AuthController {
 
       if (verified) await this._userRegisterUseCase.execute(parsedData);
 
-      return res
-        .status(HttpStatus.Created)
-        .json({ success: true, message: RESPONSE_MESSAGES.AUTH.REGISTER_SUCCESS });
+      return ResponseFormatter.sendSuccess(res, undefined, RESPONSE_MESSAGES.AUTH.REGISTER_SUCCESS);
     } catch (error) {
       next(error);
     }
@@ -91,9 +90,7 @@ export class AuthController {
       const { email } = EmailOnlySchema.parse(req.body);
 
       await this._sendOTPUseCase.execute(email);
-      return res
-        .status(HttpStatus.OK)
-        .json({ success: true, message: RESPONSE_MESSAGES.AUTH.OTP_SENT });
+      return ResponseFormatter.sendSuccess(res, undefined, RESPONSE_MESSAGES.AUTH.OTP_SENT);
     } catch (error) {
       next(error);
     }
@@ -109,11 +106,11 @@ export class AuthController {
 
       if (refreshToken) setCookie(res, refreshToken, 'refreshToken');
 
-      return res.status(HttpStatus.OK).json({
-        success: true,
-        data: { user: userData, accessToken: accessToken },
-        message: RESPONSE_MESSAGES.AUTH.LOGIN_SUCCESS,
-      });
+      return ResponseFormatter.sendSuccess(
+        res,
+        { user: userData, accessToken: accessToken },
+        RESPONSE_MESSAGES.AUTH.LOGIN_SUCCESS,
+      );
     } catch (error) {
       next(error);
     }
@@ -129,10 +126,7 @@ export class AuthController {
 
       await this._forgotPasswordSendOtpUseCase.execute(email);
 
-      return res.status(HttpStatus.OK).json({
-        success: true,
-        message: RESPONSE_MESSAGES.AUTH.OTP_SENT,
-      });
+      return ResponseFormatter.sendSuccess(res, undefined, RESPONSE_MESSAGES.AUTH.OTP_SENT);
     } catch (error) {
       next(error);
     }
@@ -151,11 +145,7 @@ export class AuthController {
         email
       );
 
-      return res.status(HttpStatus.OK).json({
-        success: true,
-        verified,
-        message: RESPONSE_MESSAGES.AUTH.OTP_VERIFIED,
-      });
+      return ResponseFormatter.sendSuccess(res, verified, RESPONSE_MESSAGES.AUTH.OTP_VERIFIED);
     } catch (error) {
       next(error);
     }
@@ -167,9 +157,7 @@ export class AuthController {
 
       await this._resetPassword.execute(email, password);
 
-      return res
-        .status(HttpStatus.OK)
-        .json({ success: true, message: RESPONSE_MESSAGES.AUTH.PASSWORD_RESET });
+      return ResponseFormatter.sendSuccess(res, undefined, RESPONSE_MESSAGES.AUTH.PASSWORD_RESET);
     } catch (error) {
       next(error);
     }
@@ -185,7 +173,7 @@ export class AuthController {
       
       await this._changePasswordUseCase.execute(previousPass,newPass,userId);
 
-      return res.status(HttpStatus.OK).json({message: RESPONSE_MESSAGES.AUTH.PASSWORD_CHANGED});
+      return ResponseFormatter.sendSuccess(res, undefined, RESPONSE_MESSAGES.AUTH.PASSWORD_CHANGED);
     } catch (error) {
       next(error);
     }
@@ -201,7 +189,7 @@ export class AuthController {
       
       await this._setPasswordUseCase.execute(newPass, userId);
 
-      return res.status(HttpStatus.OK).json({message: RESPONSE_MESSAGES.AUTH.PASSWORD_SET});
+      return ResponseFormatter.sendSuccess(res, undefined, RESPONSE_MESSAGES.AUTH.PASSWORD_SET);
     } catch (error) {
       next(error);
     }
@@ -215,7 +203,7 @@ export class AuthController {
 
       removeCookie(res, 'refreshToken');
 
-      return res.status(HttpStatus.NoContent).send();
+      return ResponseFormatter.sendNoContent(res);
     } catch (error) {
       next(error);
     }

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { AxiosError } from 'axios';
 import { getMyInsights } from '../../../api/endpoints/mentorAPI';
+import { unwrapData } from '../../../shared/utils/responseUnwrapper';
 
 export interface MentorInsightsData {
   averageRating: number;
@@ -33,7 +34,7 @@ export function useMentorInsights(isMentor: boolean) {
       setError(null);
       try {
         const response = await getMyInsights();
-        setInsights(response.data);
+        setInsights(unwrapData<MentorInsightsData>(response.data));
       } catch (err) {
         const message = err instanceof AxiosError
           ? (err.response?.data?.message ?? 'Failed to fetch insights')

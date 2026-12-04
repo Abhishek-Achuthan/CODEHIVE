@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import * as RoomAPI from '../../api/endpoints/roomAPI';
 import { toErrorMessage } from './roomErrors';
 import { useRoomSocketEvent } from './roomSocketEvents';
+import { unwrapData } from '../utils/responseUnwrapper';
 import type { Message, RoomSnapshot, RoomSocket } from './roomTypes';
 
 interface UseRoomMessagesOptions {
@@ -94,7 +95,7 @@ export const useRoomMessages = ({
         ...(parentMessageId ? { parentMessageId } : {}),
       })
         .then((response) => {
-          const createdMessage = response.data as Message;
+          const createdMessage = unwrapData<Message>(response.data);
           if (createdMessage.roomId !== roomId) return;
 
  

@@ -7,9 +7,9 @@ import type { IArchivePlanUseCase } from '../../../application/useCase/interface
 import type { IGetPlanByIdUseCase } from '../../../application/useCase/interface/plan/IGetPlanByIdUseCase';
 import type { IGetPlanBySlugUseCase } from '../../../application/useCase/interface/plan/IGetPlanBySlugUseCase';
 import type { ISyncPlanStripeCatalogUseCase } from '../../../application/useCase/interface/plan/ISyncPlanStripeCatalogUseCase';
-import { HttpStatus } from '../../../shared/httpStatusCode';
 import { createPlanSchema, planIdParamSchema, updatePlanSchema, planSlugParamSchema, listPlansQuerySchema } from '../../validation/planValidation';
 import { PlanMapper } from '../../../application/mapper/PlanMapper';
+import { ResponseFormatter } from '../../../shared/response/ResponseFormatter';
 
 @injectable()
 export class PlanController {
@@ -33,11 +33,8 @@ export class PlanController {
   async handleCreatePlan(req: Request, res: Response, next: NextFunction) {
     try {
       const validatedData = createPlanSchema.parse(req.body);
-
       const data = await this._createPlanUseCase.execute(validatedData);
-
-       res.status(HttpStatus.Created).json(data);
-      
+      ResponseFormatter.sendCreated(res, data);
     } catch (error) {
       next(error);
     }
@@ -47,13 +44,11 @@ export class PlanController {
     try {
       const { id } = planIdParamSchema.parse(req.params);
       const validatedBody = updatePlanSchema.parse(req.body);
-
       const data = await this._updatePlanUseCase.execute({
         planId: id,
         ...validatedBody,
       });
-
-       res.status(HttpStatus.OK).json(data);
+      ResponseFormatter.sendSuccess(res, data);
     } catch (error) {
       next(error);
     }
@@ -62,12 +57,8 @@ export class PlanController {
   async handleListActivePlans(req: Request, res: Response, next: NextFunction) {
     try {
       const { page, limit, search } = listPlansQuerySchema.parse(req.query);
-      const data = await this._listActivePlansUseCase.execute(
-        page,
-        limit,
-        search
-      );
-       res.status(HttpStatus.OK).json(data);
+      const data = await this._listActivePlansUseCase.execute(page, limit, search);
+      ResponseFormatter.sendPaginated(res, data, undefined, page, limit);
     } catch (error) {
       next(error);
     }
@@ -77,7 +68,7 @@ export class PlanController {
     try {
       const { id } = planIdParamSchema.parse(req.params);
       const data = await this._archivePlanUseCase.execute(id);
-      return res.status(HttpStatus.OK).json(data);
+      ResponseFormatter.sendSuccess(res, data);
     } catch (error) {
       next(error);
     }
@@ -87,7 +78,7 @@ export class PlanController {
     try {
       const { id } = planIdParamSchema.parse(req.params);
       const data = await this._getPlanByIdUseCase.execute(id);
-      return res.status(HttpStatus.OK).json(data);
+      ResponseFormatter.sendSuccess(res, data);
     } catch (error) {
       next(error);
     }
@@ -97,7 +88,7 @@ export class PlanController {
     try {
       const { slug } = planSlugParamSchema.parse(req.params);
       const data = await this._getPlanBySlugUseCase.execute(slug);
-      return res.status(HttpStatus.OK).json(data);
+      ResponseFormatter.sendSuccess(res, data);
     } catch (error) {
       next(error);
     }
@@ -109,7 +100,7 @@ export class PlanController {
       const plan = await this._syncPlanStripeCatalogUseCase.execute(id, {
         recreatePrices: true,
       });
-      return res.status(HttpStatus.OK).json(PlanMapper.toCreateResponse(plan));
+      ResponseFormatter.sendSuccess(res, PlanMapper.toCreateResponse(plan));
     } catch (error) {
       next(error);
     }

@@ -5,6 +5,9 @@ import type {
   CreateRoomRequest,
   CreateRoomResponse,
   GetPrivateNoteResponse,
+  GetPublicNoteResponse,
+  SavePublicNoteResponse,
+  RoomPollResponse,
   GetPublicRoomsPaginatedResponse,
   MyRoomsListParams,
   PublicRoomsListParams,
@@ -14,6 +17,7 @@ import type {
 import type { RoomSettingsResponse } from "../shared/types/api/roomSettings";
 import type { RoomInviteResponse } from "../shared/types/api/roomInvite";
 import { APP_MESSAGES } from "../shared/constants/messages";
+import { unwrapData, unwrapPaginated } from "../shared/utils/responseUnwrapper";
 
 export class RoomService {
   static async createRoom(
@@ -21,7 +25,7 @@ export class RoomService {
   ): Promise<CreateRoomResponse> {
     try {
       const response = await RoomAPI.createRoom(data);
-      return response.data as CreateRoomResponse;
+      return unwrapData<CreateRoomResponse>(response.data);
     } catch (error) {
       throw this.handleError(error);
     }
@@ -32,7 +36,7 @@ export class RoomService {
   ): Promise<GetPublicRoomsPaginatedResponse> {
     try {
       const response = await RoomAPI.getPublicRooms(params);
-      return response.data as GetPublicRoomsPaginatedResponse;
+      return unwrapPaginated(response.data) as GetPublicRoomsPaginatedResponse;
     } catch (error) {
       throw this.handleError(error);
     }
@@ -43,7 +47,7 @@ export class RoomService {
   ): Promise<GetPublicRoomsPaginatedResponse> {
     try {
       const response = await RoomAPI.getMyRooms(params);
-      return response.data as GetPublicRoomsPaginatedResponse;
+      return unwrapPaginated(response.data) as GetPublicRoomsPaginatedResponse;
     } catch (error) {
       throw this.handleError(error);
     }
@@ -52,7 +56,7 @@ export class RoomService {
   static async getRoomSettings(roomId: string): Promise<RoomSettingsResponse> {
     try {
       const response = await RoomAPI.getRoomSettings(roomId);
-      return response.data as RoomSettingsResponse;
+      return unwrapData<RoomSettingsResponse>(response.data);
     } catch (error) {
       throw this.handleError(error);
     }
@@ -61,7 +65,7 @@ export class RoomService {
   static async updateRoomDetails(roomId: string, data: { title?: string, description?: string, visibility?: RoomVisibility }): Promise<RoomSettingsResponse> {
     try {
       const response = await RoomAPI.updateRoomDetails(roomId, data);
-      return response.data as RoomSettingsResponse;
+      return unwrapData<RoomSettingsResponse>(response.data);
     } catch (error) {
       throw this.handleError(error);
     }
@@ -70,7 +74,7 @@ export class RoomService {
   static async createRoomInvite(roomId: string): Promise<RoomInviteResponse> {
     try {
       const response = await RoomAPI.createRoomInvite(roomId);
-      return response.data as RoomInviteResponse;
+      return unwrapData<RoomInviteResponse>(response.data);
     } catch (error) {
       throw this.handleError(error);
     }
@@ -79,7 +83,7 @@ export class RoomService {
   static async regenerateRoomInvite(roomId: string): Promise<RoomInviteResponse> {
     try {
       const response = await RoomAPI.regenerateRoomInvite(roomId);
-      return response.data as RoomInviteResponse;
+      return unwrapData<RoomInviteResponse>(response.data);
     } catch (error) {
       throw this.handleError(error);
     }
@@ -124,7 +128,7 @@ export class RoomService {
   ): Promise<{ userId: string; overrides: Record<string, boolean> }> {
     try {
       const response = await RoomAPI.updateParticipantOverrides(roomId, userId, overrides);
-      return response.data as { userId: string; overrides: Record<string, boolean> };
+      return unwrapData<{ userId: string; overrides: Record<string, boolean> }>(response.data);
     } catch (error) {
       throw this.handleError(error);
     }
@@ -133,7 +137,7 @@ export class RoomService {
   static async getPrivateNote(roomId: string): Promise<GetPrivateNoteResponse> {
     try {
       const response = await RoomAPI.getPrivateNote(roomId);
-      return response.data as GetPrivateNoteResponse;
+      return unwrapData<GetPrivateNoteResponse>(response.data);
     } catch (error) {
       throw this.handleError(error);
     }
@@ -145,37 +149,34 @@ export class RoomService {
   ): Promise<SavePrivateNoteResponse> {
     try {
       const response = await RoomAPI.savePrivateNote(roomId, content);
-      return response.data as SavePrivateNoteResponse;
+      return unwrapData<SavePrivateNoteResponse>(response.data);
     } catch (error) {
       throw this.handleError(error);
     }
   }
 
-  static async getPublicNote(roomId: string) {
+  static async getPublicNote(roomId: string): Promise<GetPublicNoteResponse> {
     try {
       const response = await RoomAPI.getPublicNote(roomId);
-
-      return response.data;
+      return unwrapData<GetPublicNoteResponse>(response.data);
     } catch (error) {
       throw this.handleError(error);
     }
   }
 
-  static async savePublicNote(roomId: string, content: string) {
+  static async savePublicNote(roomId: string, content: string): Promise<SavePublicNoteResponse> {
     try {
       const response = await RoomAPI.savePublicNote(roomId, content);
-
-      return response.data;
+      return unwrapData<SavePublicNoteResponse>(response.data);
     } catch (error) {
       throw this.handleError(error);
     }
   }
 
-  static async getClosedPoll(roomId: string) {
+  static async getClosedPoll(roomId: string): Promise<RoomPollResponse[]> {
     try {
       const response = await RoomAPI.getClosedPoll(roomId);
-
-      return response.data;
+      return unwrapData<RoomPollResponse[]>(response.data);
     } catch (error) {
       throw this.handleError(error);
     }

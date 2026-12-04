@@ -3,6 +3,7 @@ import type { NotificationEntity } from '../shared/types/api/notifications';
 import { BaseError } from '../shared/errors/BaseError';
 import { APP_MESSAGES } from '../shared/constants/messages';
 import { AxiosError } from 'axios';
+import { unwrapData, unwrapMessage } from '../shared/utils/responseUnwrapper';
 
 interface PaginatedResponse<T> {
   items: T[];
@@ -14,7 +15,7 @@ export class NotificationService {
   static async getNotifications(page = 1, limit = 20): Promise<PaginatedResponse<NotificationEntity>> {
     try {
       const response = await NotificationApi.getNotifications(page, limit);
-      return response.data;
+      return unwrapData<PaginatedResponse<NotificationEntity>>(response.data);
     } catch (error) {
       this.handleError(error);
       throw error;
@@ -24,7 +25,7 @@ export class NotificationService {
   static async markAsRead(id: string) {
     try {
       const response = await NotificationApi.markAsRead(id);
-      return response.data;
+      return unwrapMessage(response.data);
     } catch (error) {
       this.handleError(error);
       throw error;
@@ -34,7 +35,7 @@ export class NotificationService {
   static async markAllAsRead() {
     try {
       const response = await NotificationApi.markAllAsRead();
-      return response.data;
+      return unwrapMessage(response.data);
     } catch (error) {
       this.handleError(error);
       throw error;

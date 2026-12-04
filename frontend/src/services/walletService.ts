@@ -3,24 +3,25 @@ import { AxiosError } from "axios";
 import { BaseError } from "../shared/errors/BaseError";
 import type {
   MyWalletResponse,
-  WalletTransactionsResponse,
+  WalletTransaction,
 } from "../shared/types/api/wallet";
 import { APP_MESSAGES } from "../shared/constants/messages";
+import { unwrapData, unwrapPaginated } from "../shared/utils/responseUnwrapper";
 
 export class WalletService {
   static async getMyWallet(): Promise<MyWalletResponse> {
     try {
       const response = await WalletAPI.getMyWallet();
-      return response.data as MyWalletResponse;
+      return unwrapData<MyWalletResponse>(response.data);
     } catch (error) {
       throw this.handleError(error);
     }
   }
 
-  static async getWalletTransactions(page: number = 1, limit: number = 5): Promise<WalletTransactionsResponse> {
+  static async getWalletTransactions(page: number = 1, limit: number = 5): Promise<{ items: WalletTransaction[]; totalItems: number; totalPages: number }> {
     try {
       const response = await WalletAPI.getWalletTransactions(page, limit);
-      return response.data as WalletTransactionsResponse;
+      return unwrapPaginated<WalletTransaction>(response.data);
     } catch (error) {
       throw this.handleError(error);
     }

@@ -24,15 +24,13 @@ export function useLogin() {
 
       toast.success(response.message);
 
-      const { user, accessToken } = response.data;
+      const { user, accessToken } = response;
 
       const userView = mapCurrentUserToView(user as UserApi);
       dispatch(loginSuccess({ user: userView, accessToken }));
 
-      if (response.success === true) {
-        if (userView.role === UserRole.ADMIN) navigate("/admin/users");
-        else navigate("/home");
-      }
+      if (userView.role === UserRole.ADMIN) navigate("/admin/users");
+      else navigate("/home");
     } catch (error) {
       if (error instanceof BaseError) {
         toast.error(error.message);

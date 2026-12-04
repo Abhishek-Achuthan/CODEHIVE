@@ -2,7 +2,7 @@ import { inject, injectable } from 'tsyringe';
 import { NextFunction, Request, Response } from 'express';
 import type { IGetMyWalletUseCase } from '../../../application/useCase/interface/wallet/IGetMyWalletUseCase';
 import type { IGetWalletTransactionsUseCase } from '../../../application/useCase/interface/wallet/IGetWalletTransactionsUseCase';
-import { HttpStatus } from '../../../shared/httpStatusCode';
+import { ResponseFormatter } from '../../../shared/response/ResponseFormatter';
 
 @injectable()
 export class WalletController {
@@ -17,7 +17,7 @@ export class WalletController {
     try {
       const { id } = req.user;
       const result = await this._getMyWallet.execute(id);
-      res.status(HttpStatus.OK).json(result);
+      ResponseFormatter.sendSuccess(res, result);
     } catch (error) {
       next(error);
     }
@@ -34,7 +34,17 @@ export class WalletController {
       const limit = parseInt(req.query.limit as string) || 5;
       
       const result = await this._getWalletTransactions.execute(id, page, limit);
-      res.status(HttpStatus.OK).json(result);
+      ResponseFormatter.sendPaginated(
+        res,
+        {
+          items: result.transactions,
+          totalItems: result.total,
+          totalPages: Math.ceil(result.total / limit),
+        },
+        undefined,
+        page,
+        limit
+      );
     } catch (error) {
       next(error);
     }

@@ -12,7 +12,7 @@ import {
   bookedSessionsQuerySchema,
   bookSessionWithStripeSchema,
 } from '../../validation/paymentValidation';
-import { HttpStatus } from '../../../shared/httpStatusCode';
+import { ResponseFormatter } from '../../../shared/response/ResponseFormatter';
 
 @injectable()
 export class SessionController {
@@ -50,7 +50,7 @@ export class SessionController {
         topic: parsed.topic,
         clientRequestId: parsed.clientRequestId,
       });
-      res.status(HttpStatus.Created).json(result);
+      ResponseFormatter.sendCreated(res, result);
     } catch (error) {
       next(error);
     }
@@ -67,7 +67,7 @@ export class SessionController {
         userId: id,
         ...req.body,
       });
-      res.status(HttpStatus.Created).json(result);
+      ResponseFormatter.sendCreated(res, result);
     } catch (error) {
       next(error);
     }
@@ -82,7 +82,7 @@ export class SessionController {
       const { id } = req.user;
       const params = bookedSessionsQuerySchema.parse(req.query);
       const result = await this._getBookedSessions.execute(id, params);
-      res.status(HttpStatus.OK).json(result);
+      ResponseFormatter.sendPaginated(res, result, undefined, params.page, params.limit);
     } catch (error) {
       next(error);
     }
@@ -100,7 +100,7 @@ export class SessionController {
         params.id,
         id
       );
-      res.status(HttpStatus.OK).json(result);
+      ResponseFormatter.sendSuccess(res, result);
     } catch (error) {
       next(error);
     }
@@ -111,7 +111,7 @@ export class SessionController {
       const { id } = req.user;
       const sessionId = req.params.id;
       const result = await this._cancelSession.execute(sessionId!, id);
-      res.status(HttpStatus.OK).json(result);
+      ResponseFormatter.sendSuccess(res, result);
     } catch (error) {
       next(error);
     }
@@ -126,7 +126,7 @@ export class SessionController {
       const { id } = req.user;
       const params = bookingReservationParamsSchema.parse(req.params);
       const result = await this._cancelBookingReservation.execute(params.id, id);
-      res.status(HttpStatus.OK).json(result);
+      ResponseFormatter.sendSuccess(res, result);
     } catch (error) {
       next(error);
     }
@@ -144,7 +144,7 @@ export class SessionController {
         rating,
         reviewText
       });
-      res.status(HttpStatus.Created).json(result);
+      ResponseFormatter.sendCreated(res, result);
     } catch (error) {
       next(error);
     }

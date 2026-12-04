@@ -1,6 +1,6 @@
 import { inject, injectable } from 'tsyringe';
 import { NextFunction, Request, Response } from 'express';
-import { HttpStatus } from '../../../shared/httpStatusCode';
+import { ResponseFormatter } from '../../../shared/response/ResponseFormatter';
 import {
   CreateSavedListSchema,
   QuestionListSchema,
@@ -44,7 +44,7 @@ export class SavedController {
 
       const created = await this._createSavedListUseCase.execute(userId, name);
 
-      return res.status(HttpStatus.Created).json(created);
+      return ResponseFormatter.sendCreated(res, created);
     } catch (error) {
       next(error);
     }
@@ -56,7 +56,7 @@ export class SavedController {
 
       const lists = await this._listSavedListsUseCase.execute(userId);
 
-      return res.status(HttpStatus.OK).json(lists);
+      return ResponseFormatter.sendSuccess(res, lists);
     } catch (error) {
       next(error);
     }
@@ -70,7 +70,7 @@ export class SavedController {
 
       const data = await this._listSavedQuestionsUseCase.execute(userId, parsedData);
 
-      return res.status(HttpStatus.OK).json(data);
+      return ResponseFormatter.sendPaginated(res, data, undefined, parsedData.page, parsedData.limit);
     } catch (error) {
       next(error);
     }
@@ -85,7 +85,7 @@ export class SavedController {
 
       const data = await this._listSavedListQuestionsUseCase.execute(userId, listId, parsedData);
 
-      return res.status(HttpStatus.OK).json(data);
+      return ResponseFormatter.sendPaginated(res, data, undefined, parsedData.page, parsedData.limit);
     } catch (error) {
       next(error);
     }
@@ -99,7 +99,7 @@ export class SavedController {
 
       await this._addQuestionToSavedListUseCase.execute(userId, listId, questionId);
 
-      return res.status(HttpStatus.OK).json({ success: true });
+      return ResponseFormatter.sendSuccess(res, undefined);
     } catch (error) {
       next(error);
     }
@@ -113,7 +113,7 @@ export class SavedController {
 
       await this._removeQuestionFromSavedListUseCase.execute(userId, listId, questionId);
 
-      return res.status(HttpStatus.OK).json({ success: true });
+      return ResponseFormatter.sendSuccess(res, undefined);
     } catch (error) {
       next(error);
     }
@@ -129,7 +129,7 @@ export class SavedController {
         questionId
       );
 
-      return res.status(HttpStatus.OK).json(data);
+      return ResponseFormatter.sendSuccess(res, data);
     } catch (error) {
       next(error);
     }
@@ -142,7 +142,7 @@ export class SavedController {
 
       await this._deleteSavedListUseCase.execute(userId, listId);
 
-      return res.status(HttpStatus.OK).json({ success: true });
+      return ResponseFormatter.sendNoContent(res);
     } catch (error) {
       next(error);
     }

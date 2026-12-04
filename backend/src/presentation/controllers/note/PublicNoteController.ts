@@ -3,7 +3,7 @@ import { injectable, inject } from 'tsyringe';
 
 import type { IGetPublicNoteUseCase } from '../../../application/useCase/interface/notes/privateNote/IGetPublicNoteUseCase';
 import type { ISavePublicNoteUseCase } from '../../../application/useCase/interface/notes/ISavePublicNoteUseCase';
-import { HttpStatus } from '../../../shared/httpStatusCode';
+import { ResponseFormatter } from '../../../shared/response/ResponseFormatter';
 import {
   roomParamsSchema,
   savePublicNoteSchema,
@@ -25,7 +25,7 @@ export class PublicNoteController {
 
       const result = await this._getPublicNoteUseCase.execute({ roomId, userId });
 
-      res.status(HttpStatus.OK).json(result);
+      ResponseFormatter.sendSuccess(res, result);
     } catch (error) {
       next(error);
     }
@@ -43,7 +43,7 @@ export class PublicNoteController {
         content,
       });
 
-      res.status(HttpStatus.OK).json(result);
+      ResponseFormatter.sendSuccess(res, result);
     } catch (error) {
       next(error);
     }
